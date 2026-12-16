@@ -1,16 +1,152 @@
-# React + Vite
+# TaskFlow — менеджер задач на React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Учебный проект: SPA для управления задачами с фильтрацией, сортировкой,
+поиском, избранным и скрытыми задачами. Состояние хранится в `localStorage`.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- ➕ Добавление задач с приоритетом (Низкий / Средний / Высокий)
+- ✎ Редактирование текста задачи
+- ✓ Отметка «выполнено» / возврат в активные
+- ★ Добавление в избранное (отдельная страница)
+- 🙈 Скрытие задачи (отдельная страница «Скрытые»)
+- 🔍 Поиск по названию с кнопкой очистки `×`
+- 🗂 Фильтры: «Все» / «★ Избранные»
+- ↕ Сортировка: новые / старые / по приоритету / по алфавиту / активные сначала
+- 👁 Показ только активных или только выполненных (в том же селекте)
+- 🗑 Удаление выполненных задач одной кнопкой
+- 📊 Страница статистики: всего / активные / выполненные / в избранном
+- 💾 Автосохранение в `localStorage`
 
-## React Compiler
+## Страницы
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Маршрут       | Что показывает                                  |
+|---------------|-------------------------------------------------|
+| `/`           | Главная — список видимых задач, форма, поиск    |
+| `/favorites`  | Только избранные задачи (без скрытых)           |
+| `/hidden`     | Только скрытые задачи                           |
+| `/stats`      | Статистика по всем задачам                      |
 
-## Expanding the ESLint configuration
+## Технологии
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React 18 (хуки: `useState`, `useEffect`, `useContext`)
+- React Router (`Routes`, `Route`, `NavLink`)
+- Context API (`TaskContext`)
+- Vite
+- Чистый CSS (без библиотек)
+
+## Структура проекта
+
+```
+src/
+├── components/
+│   ├── Navbar.jsx       — навигация + счётчики избранного/скрытых
+│   ├── TaskForm.jsx     — форма добавления (Esc очищает поле)
+│   ├── TaskItem.jsx     — одна задача: просмотр / редактирование
+│   └── TaskList.jsx     — список задач
+├── context/
+│   └── TaskContext.jsx  — всё состояние + localStorage
+├── pages/
+│   ├── Home.jsx         — главная (поиск, фильтры, сортировка)
+│   ├── Favorites.jsx    — избранное
+│   ├── Hidden.jsx       — скрытые
+│   └── Stats.jsx        — статистика
+├── App.jsx              — маршруты
+├── main.jsx             — точка входа
+└── index.css            — все стили
+```
+
+## Как это работает
+
+### Состояние задач (`TaskContext.jsx`)
+
+Одна задача — объект:
+
+```js
+{
+  id: Date.now(),
+  title: "Купить молоко",
+  priority: "Средний",   // Низкий | Средний | Высокий
+  completed: false,
+  favorite: false,
+  hidden: false
+}
+```
+
+Контекст предоставляет функции:
+
+- `addTask(title, priority)`
+- `deleteTask(id)`
+- `toggleTask(id)` — выполнено / не выполнено
+- `updateTask(id, newTitle)` — редактирование текста
+- `toggleFavorite(id)` — звёздочка
+- `toggleHidden(id)` — скрыть / вернуть
+- `clearCompleted()` — удалить все выполненные
+
+При каждом изменении `tasks` сохраняется в `localStorage` через `useEffect`.
+При старте приложения задачи читаются обратно из `localStorage`.
+
+### Главная страница (`Home.jsx`)
+
+Задачи проходят цепочку:
+
+1. Отсекаются скрытые (`hidden === true`).
+2. Фильтр-кнопка: `Все` или `★ Избранные`.
+3. Поиск: `title` содержит подстроку (без учёта регистра).
+4. Селект «Показать только»: активные / выполненные / все.
+5. Сортировка по выбранному режиму.
+
+### Приоритет
+
+Приоритет отображается бейджем и цветной полосой слева у карточки:
+
+| Приоритет | Цвет        |
+|-----------|-------------|
+| Низкий    | зелёный     |
+| Средний   | оранжевый   |
+| Высокий   | красный     |
+
+### Избранное и скрытые
+
+- Звезда `☆ / ★` переключает `favorite`.
+- Кнопка `🙈 / 👁` переключает `hidden`.
+- Скрытая задача исчезает с главной и появляется на `/hidden`.
+- В избранном скрытые задачи не показываются.
+
+## Установка и запуск
+
+> ⚠️ Команды выполняются **снизу вверх** — сначала подготовка окружения,
+> потом установка и запуск.
+
+```powershell
+winget install OpenJS.NodeJS.LTS
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+npm create vite@latest
+cd vite-project
+npm install
+npm install react-router-dom
+npm run dev
+```
+
+Пояснения:
+
+- `winget install OpenJS.NodeJS.LTS` — установить Node.js LTS (Windows).
+- `Set-ExecutionPolicy ...` — разрешить запуск npm-скриптов в PowerShell.
+- `npm create vite@latest` — создать проект Vite (React).
+- `cd vite-project` — перейти в папку проекта.
+- `npm install` — установить базовые зависимости.
+- `npm install react-router-dom` — добавить роутер (нужен для `Routes`, `NavLink`).
+- `npm run dev` — запустить дев-сервер (обычно http://localhost:5173).
+
+## Что было сделано
+
+- Переведено на Context API (`TaskContext`) вместо проброса пропсов через все компоненты
+- Добавлена страница «Избранное» и переключатель `favorite`
+- Добавлены скрытые задачи: кнопка «скрыть» + страница `/hidden` + возврат
+- Добавлены поиск, фильтры и сортировка задач
+- Добавлена очистка поля поиска (`×`), `Esc` в форме, сброс фильтров
+- Кнопка массового удаления выполненных
+- Собственная фиолетовая тема (не повторяет стиль с занятия)
+- Исправлен баг `updateTask` (редактирование не сохранялось)
+- `localStorage` сохраняет новые поля (`favorite`, `hidden`) автоматически
+```
