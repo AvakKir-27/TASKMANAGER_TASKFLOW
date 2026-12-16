@@ -21,7 +21,8 @@ function TaskForm(
                 type="text"
                 placeholder="Какая новая задача?"
                 value={title}
-                onChange={e => setTitle(e.target.value)} />
+                onChange={e => setTitle(e.target.value)} 
+                onKeyDown={e => { if (e.key === 'Escape') setTitle(''); }} />
             <select value={priority} onChange={e => setPriority(e.target.value)}>
                 <option value="Низкий">Низкий</option>
                 <option value="Средний">Средний</option>

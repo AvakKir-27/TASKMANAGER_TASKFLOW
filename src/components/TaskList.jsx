@@ -1,21 +1,13 @@
 import TaskItem from './TaskItem';
 
-function TaskList({ tasks
-    // , deleteTask, toggleTask, updateTask 
-}) {
+function TaskList({ tasks, emptyText = "Задач пока нет" }) {
     if (tasks.length === 0) {
-        return <p>Задач пока нет</p>
+        return <p className="empty-msg">{emptyText}</p>
     }
     return (
         <div className="task-list">
             {tasks.map(task => (
-                <TaskItem
-                    key={task.id}
-                    task={task}
-                // deleteTask={deleteTask}
-                // toggleTask={toggleTask}
-                // updateTask={updateTask}
-                />
+                <TaskItem key={task.id} task={task} />
             ))}
         </div>
     );

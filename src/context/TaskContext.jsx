@@ -47,6 +47,10 @@ export function TaskProvider({ children }) {
         ));
     }
 
+    function clearCompleted() {
+        setTasks(tasks.filter(task => !task.completed));
+    }
+
     return (
         <TaskContext.Provider value={{
             tasks,
@@ -55,7 +59,8 @@ export function TaskProvider({ children }) {
             toggleTask,
             updateTask,
             toggleFavorite,
-            toggleHidden
+            toggleHidden,
+            clearCompleted
         }}>
             {children}
         </TaskContext.Provider>
